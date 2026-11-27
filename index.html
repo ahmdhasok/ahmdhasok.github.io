@@ -244,30 +244,106 @@
       .x-band h2 { font: var(--type-display); font-size: clamp(28px, 5vw, 44px); }
       .x-band p { color: var(--text-secondary); }
 
-      /* Lightbox */
+      /* Lightbox gallery */
+      html.x-lb-open { overflow: hidden; }
       .x-lightbox {
         width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
-        border: 0; background: rgb(5 11 26 / 0.94); color: #fff;
+        border: 0; background: transparent; color: #fff; overflow: hidden;
       }
-      .x-lightbox::backdrop { background: rgb(5 11 26 / 0.9); }
-      .x-lightbox[open] { display: grid; place-items: center; }
-      .x-lightbox img {
-        max-width: min(94vw, 900px); max-height: 86dvh; width: auto; height: auto;
+      .x-lightbox::backdrop { background: transparent; }
+      .x-lightbox[open] { display: block; }
+      .x-lb__bg { position: absolute; inset: 0; background: rgb(5 11 26 / 0.94); }
+      .x-lb__stage {
+        position: absolute; inset: 0; display: grid; place-items: center;
+        padding: calc(env(safe-area-inset-top, 0px) + 68px) 12px calc(env(safe-area-inset-bottom, 0px) + 76px);
+        touch-action: none; user-select: none; -webkit-user-select: none; cursor: zoom-out;
+      }
+      .x-lb__stage img {
+        grid-area: 1 / 1; max-width: min(94vw, 900px); max-height: 100%; width: auto; height: auto;
         object-fit: contain; border-radius: var(--r-s); box-shadow: 0 20px 80px rgb(30 91 255 / 0.35);
+        transform-origin: center; will-change: transform, opacity; -webkit-user-drag: none; cursor: grab;
       }
+      .x-lb__stage img.is-out { pointer-events: none; }
+      .x-lightbox.is-pre .x-lb__bg, .x-lightbox.is-pre .x-lb__ui { opacity: 0; }
       .x-lightbox__close {
-        position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); inset-inline-end: 12px;
+        position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 12px); inset-inline-end: 12px;
         width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; cursor: pointer;
         background: #22355e; color: #fff; font: 400 28px/1 var(--sans);
       }
+      .x-lb__count {
+        position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 20px); left: 50%; translate: -50% 0;
+        padding: 2px 12px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.1);
+        box-shadow: 0 0 0 1px var(--stroke-primary);
+        font: 700 var(--size-small) / 1.6 var(--sans); color: #fff; pointer-events: none; white-space: nowrap;
+      }
+      .x-lb__arrow {
+        position: absolute; z-index: 3; top: 50%; translate: 0 -50%;
+        width: var(--tap); height: var(--tap); display: grid; place-items: center;
+        border: 0; border-radius: 50%; cursor: pointer;
+        background: rgb(255 255 255 / 0.92); color: var(--x-navy);
+        box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+        transition: transform var(--dur-quick) var(--ease-out), background var(--dur-quick) ease;
+      }
+      .x-lb__arrow:hover { background: #fff; }
+      .x-lb__arrow:active { transform: scale(0.92); }
+      .x-lb__arrow--prev { inset-inline-start: 12px; }
+      .x-lb__arrow--next { inset-inline-end: 12px; }
+      .x-lb__arrow[hidden], .x-lb__count[hidden] { display: none; }
       .x-lightbox__cap {
-        position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); inset-inline: 16px;
+        position: absolute; z-index: 3; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); inset-inline: 16px;
         text-align: center; font: 600 var(--size-small) / 1.5 var(--sans); color: var(--text-secondary);
+        pointer-events: none;
+      }
+
+      /* Announcement ticker */
+      .x-ticker {
+        display: block; position: relative; overflow: hidden;
+        height: calc(34px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
+        background: linear-gradient(90deg, #0b1838, #13254a 50%, #0b1838);
+        border-bottom: 1px solid rgb(224 162 27 / 0.28);
+        color: var(--x-gold); text-decoration: none; cursor: pointer;
+        font: 600 var(--size-caption) / 34px var(--sans);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+      }
+      .x-ticker:focus-visible { outline-offset: -3px; outline-color: var(--x-gold); }
+      .x-ticker__track { display: flex; width: max-content; direction: ltr; animation: x-marquee 36s linear infinite; }
+      .x-ticker__group { display: flex; flex: none; }
+      .x-ticker__item { direction: rtl; white-space: nowrap; display: inline-flex; align-items: center; gap: 28px; padding-inline: 14px; }
+      .x-ticker__item::after { content: "✦"; font-size: 10px; opacity: 0.7; }
+      .x-ticker:hover .x-ticker__track, .x-ticker:focus-visible .x-ticker__track, .x-ticker.is-paused .x-ticker__track { animation-play-state: paused; }
+      @keyframes x-marquee { to { transform: translateX(-50%); } }
+      @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+        .x-ticker { height: calc(var(--tap) + env(safe-area-inset-top, 0px)); line-height: var(--tap); }
+      }
+      @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+        .x-ticker { min-height: var(--tap); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .x-ticker { height: auto; min-height: 34px; padding: calc(env(safe-area-inset-top, 0px) + 7px) var(--gutter) 7px; line-height: 1.5; -webkit-mask-image: none; mask-image: none; }
+        .x-ticker__track { animation: none; width: auto; direction: rtl; justify-content: center; }
+        .x-ticker [aria-hidden="true"] { display: none; }
+        .x-ticker__item { white-space: normal; text-align: center; padding: 0; }
+        .x-ticker__item::after { content: none; }
       }
       .x-ltr { direction: ltr; unicode-bidi: isolate; }
     </style>
   </head>
   <body>
+    <a class="x-ticker" id="ticker" href="#contact">
+      <span class="x-ticker__track">
+        <span class="x-ticker__group">
+          <span class="x-ticker__item">أهلاً وسهلاً بك زائرنا الكريم، كيف يمكننا مساعدتك؟ إذا أعجبك شيء أو تريد طلب تصميم، تواصل معنا عبر الوسائل المتاحة بالأسفل</span>
+          <span class="x-ticker__item" aria-hidden="true">أهلاً وسهلاً بك زائرنا الكريم، كيف يمكننا مساعدتك؟ إذا أعجبك شيء أو تريد طلب تصميم، تواصل معنا عبر الوسائل المتاحة بالأسفل</span>
+          <span class="x-ticker__item" aria-hidden="true">أهلاً وسهلاً بك زائرنا الكريم، كيف يمكننا مساعدتك؟ إذا أعجبك شيء أو تريد طلب تصميم، تواصل معنا عبر الوسائل المتاحة بالأسفل</span>
+        </span>
+        <span class="x-ticker__group" aria-hidden="true">
+          <span class="x-ticker__item">أهلاً وسهلاً بك زائرنا الكريم، كيف يمكننا مساعدتك؟ إذا أعجبك شيء أو تريد طلب تصميم، تواصل معنا عبر الوسائل المتاحة بالأسفل</span>
+          <span class="x-ticker__item">أهلاً وسهلاً بك زائرنا الكريم، كيف يمكننا مساعدتك؟ إذا أعجبك شيء أو تريد طلب تصميم، تواصل معنا عبر الوسائل المتاحة بالأسفل</span>
+          <span class="x-ticker__item">أهلاً وسهلاً بك زائرنا الكريم، كيف يمكننا مساعدتك؟ إذا أعجبك شيء أو تريد طلب تصميم، تواصل معنا عبر الوسائل المتاحة بالأسفل</span>
+        </span>
+      </span>
+    </a>
     <div class="page" id="top">
       <header class="nav glass" data-auto></header>
       <main class="main">
@@ -577,8 +653,13 @@
     </div>
 
     <dialog class="x-lightbox" id="lightbox" aria-label="عرض التصميم">
-      <button class="x-lightbox__close" type="button" aria-label="إغلاق">×</button>
-      <p class="x-lightbox__cap"></p>
+      <div class="x-lb__bg"></div>
+      <div class="x-lb__stage"></div>
+      <p class="x-lb__count x-lb__ui" dir="rtl" aria-live="polite"></p>
+      <button class="x-lb__arrow x-lb__arrow--prev x-lb__ui" type="button" aria-label="التصميم السابق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="x-lb__arrow x-lb__arrow--next x-lb__ui" type="button" aria-label="التصميم التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button class="x-lightbox__close x-lb__ui" type="button" aria-label="إغلاق">×</button>
+      <p class="x-lightbox__cap x-lb__ui"></p>
     </dialog>
 
     <script src="hark.js"></script>
@@ -635,26 +716,219 @@
           update();
         });
 
-        // Lightbox: reuse the tapped image's own source, so it works once the page is folded.
+        // Lightbox gallery: reuses each tile's own image source, so it works once the page is folded.
         var lb = document.getElementById("lightbox");
-        var lbImg = document.createElement("img");
-        var lbAdded = false;
+        var bg = lb.querySelector(".x-lb__bg");
+        var stage = lb.querySelector(".x-lb__stage");
         var lbCap = lb.querySelector(".x-lightbox__cap");
-        document.querySelectorAll(".x-zoom").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var img = btn.querySelector("img");
-            var fig = btn.closest("figure");
-            var figcap = fig && fig.querySelector("figcaption");
-            lbImg.src = img.currentSrc || img.src;
-            lbImg.alt = img.alt;
-            if (!lbAdded) { lb.insertBefore(lbImg, lbCap); lbAdded = true; }
-            lbCap.textContent = btn.getAttribute("data-caption") || (figcap ? figcap.textContent.trim() : img.alt);
-            if (lb.showModal) lb.showModal(); else lb.setAttribute("open", "");
+        var lbCount = lb.querySelector(".x-lb__count");
+        var lbPrev = lb.querySelector(".x-lb__arrow--prev");
+        var lbNext = lb.querySelector(".x-lb__arrow--next");
+        var ui = Array.prototype.slice.call(lb.querySelectorAll(".x-lb__ui"));
+        var rtl = getComputedStyle(document.documentElement).direction === "rtl";
+        var EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+        var items = [], idx = 0, cur = null, busy = false, closing = false, opener = null;
+        function still() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+        function anim(el, kf, ms, keep) {
+          if (still() || !el.animate) return Promise.resolve();
+          var a = el.animate(kf, { duration: ms, easing: EASE, fill: keep ? "forwards" : "none" });
+          return a.finished.catch(function () {});
+        }
+        function digits(n) { try { return n.toLocaleString("ar-EG"); } catch (e) { return String(n); } }
+        function itemOf(btn) {
+          var img = btn.querySelector("img");
+          var fig = btn.closest("figure");
+          var figcap = fig && fig.querySelector("figcaption");
+          return {
+            btn: btn, src: img.currentSrc || img.src, alt: img.alt,
+            caption: btn.getAttribute("data-caption") || (figcap ? figcap.textContent.replace(/\s+/g, " ").trim() : img.alt)
+          };
+        }
+        function makeImg(it) {
+          var im = document.createElement("img");
+          im.src = it.src; im.alt = it.alt; im.draggable = false;
+          return im;
+        }
+        function ready(im) {
+          if (im.complete && im.naturalWidth) return Promise.resolve();
+          return new Promise(function (res) {
+            var done = function () { res(); };
+            im.addEventListener("load", done, { once: true });
+            im.addEventListener("error", done, { once: true });
+            setTimeout(done, 1500);
           });
+        }
+        function setMeta() {
+          lbCap.textContent = items[idx].caption;
+          lbCount.textContent = digits(idx + 1) + " / " + digits(items.length);
+        }
+        function open(btn) {
+          var grid = btn.closest("#ads .x-grid, #sports .x-grid");
+          var btns = grid ? Array.prototype.slice.call(grid.querySelectorAll(".x-zoom")) : [btn];
+          items = btns.map(itemOf);
+          idx = Math.max(0, btns.indexOf(btn));
+          opener = btn; closing = false; busy = false;
+          var multi = items.length > 1;
+          lbPrev.hidden = lbNext.hidden = lbCount.hidden = !multi;
+          stage.innerHTML = "";
+          cur = makeImg(items[idx]);
+          cur.style.opacity = "0";
+          stage.appendChild(cur);
+          setMeta();
+          lb.classList.add("is-pre");
+          document.documentElement.classList.add("x-lb-open");
+          if (lb.showModal) lb.showModal(); else lb.setAttribute("open", "");
+          ready(cur).then(function () {
+            cur.style.opacity = "";
+            lb.classList.remove("is-pre");
+            if (still()) return;
+            anim(bg, [{ opacity: 0 }, { opacity: 1 }], 300);
+            ui.forEach(function (el) { anim(el, [{ opacity: 0 }, { opacity: 1 }], 320); });
+            var r = cur.getBoundingClientRect();
+            var t = btn.querySelector("img").getBoundingClientRect();
+            var seen = t.width > 0 && r.width > 0 && t.bottom > 0 && t.top < window.innerHeight;
+            if (seen) {
+              var dx = (t.left + t.width / 2) - (r.left + r.width / 2);
+              var dy = (t.top + t.height / 2) - (r.top + r.height / 2);
+              var s = t.width / r.width;
+              anim(cur, [
+                { transform: "translate(" + dx + "px," + dy + "px) scale(" + s + ")", opacity: 0.5 },
+                { transform: "none", opacity: 1 }
+              ], 380);
+            } else {
+              anim(cur, [{ transform: "scale(0.92)", opacity: 0 }, { transform: "none", opacity: 1 }], 300);
+            }
+          });
+        }
+        function go(step) {
+          if (busy || closing || items.length < 2) return;
+          busy = true;
+          var old = cur;
+          var fromTf = old.style.transform || "none", fromOp = old.style.opacity || "1";
+          old.style.transform = ""; old.style.opacity = "";
+          old.classList.add("is-out");
+          idx = (idx + step + items.length) % items.length;
+          cur = makeImg(items[idx]);
+          cur.style.opacity = "0";
+          stage.appendChild(cur);
+          setMeta();
+          // The image slides the way the gallery moves: in RTL, "next" comes in from the left.
+          var move = (step > 0) === rtl ? 1 : -1;
+          if (fromTf !== "none" && !still()) {
+            old.style.transform = fromTf; old.style.opacity = fromOp;
+          }
+          ready(cur).then(function () {
+            cur.style.opacity = "";
+            if (still()) { old.remove(); busy = false; return; }
+            old.style.transform = ""; old.style.opacity = "";
+            anim(old, [
+              { transform: fromTf, opacity: fromOp },
+              { transform: "translateX(" + move * 64 + "px) scale(0.96)", opacity: 0 }
+            ], 300, true).then(function () { old.remove(); });
+            anim(cur, [
+              { transform: "translateX(" + -move * 64 + "px) scale(0.96)", opacity: 0 },
+              { transform: "none", opacity: 1 }
+            ], 300).then(function () { busy = false; });
+          });
+        }
+        function close(down) {
+          if (closing || !lb.open) return;
+          closing = true;
+          function done() { if (lb.close) lb.close(); else { lb.removeAttribute("open"); cleanup(); } }
+          if (still() || !cur) { done(); return; }
+          var tf = cur.style.transform || "none", op = cur.style.opacity || "1";
+          var bgOp = bg.style.opacity || "1";
+          cur.style.transform = ""; cur.style.opacity = ""; bg.style.opacity = "";
+          var end = down ? "translateY(" + Math.round(window.innerHeight * 0.35) + "px) scale(0.85)" : "scale(0.94)";
+          anim(bg, [{ opacity: bgOp }, { opacity: 0 }], 240, true);
+          ui.forEach(function (el) { anim(el, [{ opacity: 1 }, { opacity: 0 }], 200, true); });
+          anim(cur, [{ transform: tf, opacity: op }, { transform: end, opacity: 0 }], 240, true).then(done);
+        }
+        function cleanup() {
+          stage.innerHTML = ""; cur = null; busy = false; closing = false;
+          [bg].concat(ui).forEach(function (el) {
+            el.style.opacity = "";
+            if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
+          });
+          document.documentElement.classList.remove("x-lb-open");
+          if (opener && opener.focus) opener.focus({ preventScroll: true });
+        }
+        lb.addEventListener("close", cleanup);
+        lb.addEventListener("cancel", function (e) { e.preventDefault(); close(false); });
+        document.querySelectorAll(".x-zoom").forEach(function (btn) {
+          btn.addEventListener("click", function () { open(btn); });
         });
-        function close() { if (lb.close) lb.close(); else lb.removeAttribute("open"); }
-        lb.querySelector(".x-lightbox__close").addEventListener("click", close);
-        lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+        lb.querySelector(".x-lightbox__close").addEventListener("click", function () { close(false); });
+        lbPrev.addEventListener("click", function () { go(-1); });
+        lbNext.addEventListener("click", function () { go(1); });
+        lb.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft") { e.preventDefault(); go(rtl ? 1 : -1); }
+          else if (e.key === "ArrowRight") { e.preventDefault(); go(rtl ? -1 : 1); }
+        });
+
+        // Gestures: swipe sideways to change image, swipe down to close, tap outside the image to close.
+        var drag = null;
+        function snapBack() {
+          if (!cur) return;
+          var tf = cur.style.transform || "none", op = cur.style.opacity || "1", bOp = bg.style.opacity || "1";
+          cur.style.transform = ""; cur.style.opacity = ""; bg.style.opacity = "";
+          anim(cur, [{ transform: tf, opacity: op }, { transform: "none", opacity: 1 }], 240);
+          anim(bg, [{ opacity: bOp }, { opacity: 1 }], 240);
+        }
+        stage.addEventListener("pointerdown", function (e) {
+          if (busy || closing || !cur || (e.pointerType === "mouse" && e.button !== 0)) return;
+          drag = { x: e.clientX, y: e.clientY, t: Date.now(), axis: null, dx: 0, dy: 0, target: e.target };
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        stage.addEventListener("pointermove", function (e) {
+          if (!drag || !cur) return;
+          var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          drag.dx = dx; drag.dy = dy;
+          if (!drag.axis && Math.hypot(dx, dy) > 8) drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          if (drag.axis === "x" && items.length > 1) {
+            var a = Math.abs(dx);
+            cur.style.transform = "translateX(" + dx + "px) scale(" + (1 - Math.min(a / 3000, 0.04)) + ")";
+            cur.style.opacity = String(1 - Math.min(a / 700, 0.35));
+          } else if (drag.axis === "y") {
+            var p = Math.max(0, dy);
+            cur.style.transform = "translateY(" + p + "px) scale(" + (1 - Math.min(p / 1500, 0.15)) + ")";
+            bg.style.opacity = String(1 - Math.min(p / 450, 0.7));
+          }
+        });
+        function endDrag(cancelled) {
+          if (!drag) return;
+          var d = drag; drag = null;
+          var dt = Math.max(1, Date.now() - d.t);
+          if (cancelled) { snapBack(); return; }
+          if (d.axis === "x" && items.length > 1) {
+            var fast = Math.abs(d.dx) / dt > 0.45 && Math.abs(d.dx) > 24;
+            if (Math.abs(d.dx) > 70 || fast) {
+              var forward = rtl ? d.dx > 0 : d.dx < 0;
+              go(forward ? 1 : -1);
+            } else snapBack();
+          } else if (d.axis === "y") {
+            if (d.dy > 110 || (d.dy > 30 && d.dy / dt > 0.5)) close(true); else snapBack();
+          } else if (!d.axis && d.target === stage) {
+            close(false);
+          }
+        }
+        stage.addEventListener("pointerup", function () { endDrag(false); });
+        stage.addEventListener("pointercancel", function () { endDrag(true); });
+
+        // Ticker: pause while touched, and glide to the contact section on tap.
+        var ticker = document.getElementById("ticker");
+        if (ticker) {
+          ticker.addEventListener("touchstart", function () { ticker.classList.add("is-paused"); }, { passive: true });
+          ["touchend", "touchcancel"].forEach(function (ev) {
+            ticker.addEventListener(ev, function () { setTimeout(function () { ticker.classList.remove("is-paused"); }, 600); }, { passive: true });
+          });
+          ticker.addEventListener("click", function (e) {
+            var target = document.getElementById("contact");
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
+          });
+        }
 
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
