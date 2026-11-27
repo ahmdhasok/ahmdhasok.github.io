@@ -125,14 +125,31 @@
         width: 8px; height: 8px; border-radius: 50%; background: var(--x-gold);
       }
 
-      /* Print carousels */
-      .x-prints { display: grid; gap: clamp(36px, 5vw, 56px); }
-      @media (min-width: 900px) { .x-prints { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; } }
-      .x-print { min-width: 0; }
+      /* Carousel groups: compact, two per row on wide screens */
+      .x-prints { display: grid; gap: clamp(32px, 5vw, 48px); }
+      @media (min-width: 900px) { .x-prints { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; align-items: start; } }
+      .x-print { min-width: 0; width: 100%; max-width: min(340px, 85vw); margin-inline: auto; }
+      @media (min-width: 761px) { .x-print { max-width: 380px; } }
       .x-print .x-slide img { aspect-ratio: 4 / 5; object-fit: contain; }
-      .x-print h3 { font: var(--type-heading); text-align: center; margin-bottom: 4px; }
-      .x-print__sub { text-align: center; color: var(--text-secondary); font-size: var(--size-small); margin-bottom: 14px; }
-      .x-print__link { text-align: center; margin-top: 4px; }
+      .x-print h3 { font: 700 var(--size-body) / 1.5 var(--sans); text-align: center; margin-bottom: 2px; }
+      .x-print__sub { text-align: center; color: var(--text-secondary); font-size: var(--size-caption); margin-bottom: 10px; }
+      .x-print__link { text-align: center; margin-top: 2px; font-size: var(--size-small); }
+
+      /* Sticky tabs that hide on scroll down and return on scroll up */
+      .nav { transition: transform 250ms var(--ease-out), opacity 250ms ease; will-change: transform; }
+      .nav.x-nav-hidden { transform: translateY(calc(-100% - 24px - env(safe-area-inset-top, 0px))); opacity: 0; pointer-events: none; }
+
+      /* Scroll reveal: hidden state only once JS adds .x-reveal-on */
+      .x-reveal-on .x-rv { opacity: 0; transform: translateY(24px); }
+      .x-reveal-on .x-rv.is-in {
+        opacity: 1; transform: none;
+        transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+        transition-delay: var(--x-delay, 0ms);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .nav { transition: none; }
+        .x-reveal-on .x-rv { opacity: 1; transform: none; transition: none; }
+      }
       .x-service {
         padding: 22px; border-radius: var(--r-m);
         background: linear-gradient(160deg, rgb(30 91 255 / 0.16), var(--fill-tertiary) 60%);
@@ -170,7 +187,13 @@
       .x-tile figcaption small { display: block; color: var(--text-secondary); font-weight: 400; }
 
       /* Carousel */
-      .x-carousel { position: relative; max-width: 480px; margin-inline: auto; }
+      .x-carousel { position: relative; width: 100%; margin-inline: auto; }
+      .x-carousel .x-dots { margin-top: 8px; }
+      .x-carousel .x-caption { font-size: var(--size-caption); min-height: 1.8em; }
+      .x-carousel .x-count { top: 8px; inset-inline-end: 8px; padding: 0 8px; }
+      .x-carousel .x-arrow { inset-inline-start: auto; inset-inline-end: auto; }
+      .x-carousel .x-arrow--prev { inset-inline-start: 6px; }
+      .x-carousel .x-arrow--next { inset-inline-end: 6px; }
       .x-carousel__frame {
         position: relative; border-radius: var(--r-m); overflow: hidden; background: var(--x-navy-2);
         box-shadow: 0 0 0 1px var(--stroke-primary), 0 20px 60px rgb(30 91 255 / 0.3);
@@ -322,42 +345,84 @@
           </div>
         </section>
 
-        <section class="section" id="ads" data-nav="إعلانات">
+        <section class="section" id="ads" data-nav="إعلانية">
           <div class="head"><h2><span class="x-mark">تصاميم إعلانية</span></h2></div>
           <div class="x-grid">
             <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-wanted-creatives-chair.jpg" alt="إعلان «مطلوب مبدعين» مع كرسي فارغ" /></button>
-              <figcaption>«مطلوب مبدعين» للانضمام إلى مكتب الإعلام <small>عنصر مولّد بالذكاء الاصطناعي</small></figcaption>
+              <button class="x-zoom" type="button"><img src="ad-wanted-creatives-chair.jpg" alt="إعلان ورشة MecAgent × SOLIDWORKS: وكيل الذكاء الصنعي الذي يصمم معك" /></button>
+              <figcaption>ورشة <span class="x-ltr">MecAgent × SOLIDWORKS</span> <small>وكيل الذكاء الصنعي الذي يصمم معك</small></figcaption>
             </figure>
             <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-mecagent-workshop.jpg" alt="إعلان ورشة MecAgent و SOLIDWORKS" loading="lazy" /></button>
-              <figcaption>ورشة <span class="x-ltr">MecAgent × SOLIDWORKS</span></figcaption>
+              <button class="x-zoom" type="button"><img src="ad-mecagent-workshop.jpg" alt="إعلان ندوة صناعة الحياة الجامعية: قصص الخريجين وتجاربهم" loading="lazy" /></button>
+              <figcaption>ندوة صناعة الحياة الجامعية <small>قصص الخريجين وتجاربهم · وجهتك الأكاديمية</small></figcaption>
             </figure>
             <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-soon-stairs.jpg" alt="إعلان «قريباً» مع درج" loading="lazy" /></button>
-              <figcaption>«قريباً» إطلاق وجهتك الأكاديمية</figcaption>
+              <button class="x-zoom" type="button"><img src="ad-soon-stairs.jpg" alt="دعوة عامة لندوة حوارية في كلية الشريعة" loading="lazy" /></button>
+              <figcaption>دعوة عامة لندوة حوارية في كلية الشريعة <small>كيف يسير الشاب المسلم في ظل أسماء الله الحسنى</small></figcaption>
             </figure>
             <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-sharia-invitation.jpg" alt="دعوة عامة لندوة حوارية في كلية الشريعة" loading="lazy" /></button>
-              <figcaption>دعوة عامة لندوة حوارية، كلية الشريعة</figcaption>
-            </figure>
-            <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-university-life-seminar.jpg" alt="إعلان ندوة صناعة الحياة الجامعية" loading="lazy" /></button>
-              <figcaption>ندوة صناعة الحياة الجامعية</figcaption>
-            </figure>
-            <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-reading-competition.jpg" alt="إعلان مسابقة قراءة كتاب شروط النهضة" loading="lazy" /></button>
+              <button class="x-zoom" type="button"><img src="ad-sharia-invitation.jpg" alt="إعلان مسابقة جامعية لقراءة كتاب شروط النهضة لمالك بن نبي" loading="lazy" /></button>
               <figcaption>مسابقة جامعية لقراءة كتاب «شروط النهضة» لمالك بن نبي</figcaption>
             </figure>
             <figure class="x-tile">
-              <button class="x-zoom" type="button"><img src="ad-congrats.jpg" alt="بطاقة تهنئة" loading="lazy" /></button>
-              <figcaption>بطاقة تهنئة</figcaption>
+              <button class="x-zoom" type="button"><img src="ad-university-life-seminar.jpg" alt="إعلان مطلوب مبدعين للانضمام إلى مكتب الإعلام" loading="lazy" /></button>
+              <figcaption>مطلوب مبدعين للانضمام إلى مكتب الإعلام <small>عنصر مولّد بالذكاء الاصطناعي</small></figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="ad-reading-competition.jpg" alt="إعلان قريباً: اكتشف تخصصك الجامعي وفق طموحاتك" loading="lazy" /></button>
+              <figcaption>قريباً: اكتشف تخصصك الجامعي وفق طموحاتك <small>وجهتك الأكاديمية</small></figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="ad-congrats.jpg" alt="تهنئة د. م. راتب الكنج بتكليفه مديراً للتفرغ العلمي في جامعة حمص" loading="lazy" /></button>
+              <figcaption>تهنئة د. م. راتب الكنج بتكليفه مديراً للتفرغ العلمي في جامعة حمص</figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="ad-graduation-project-training.jpg" alt="إعلان تدريب مشروعك التخرج: الخطوة الأولى لدخول مجال العمل" loading="lazy" /></button>
+              <figcaption>تدريب «مشروعك التخرج»: الخطوة الأولى لدخول مجال العمل <small>كلية الهندسة الميكانيكية والكهربائية</small></figcaption>
             </figure>
           </div>
         </section>
 
-        <section class="section" id="print" data-nav="مطبوعات">
-          <div class="head"><h2><span class="x-mark">تصاميم مطبوعة</span></h2></div>
+        <section class="section" id="sports" data-nav="رياضية">
+          <div class="head"><h2><span class="x-mark">تصاميم رياضية</span></h2></div>
+          <div class="x-grid">
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-1.jpg" alt="بوستر مباراة عين النسر ضد تل عمري تحت ١٨" loading="lazy" /></button>
+              <figcaption><span class="x-ltr">NEXT UP</span>: عين النسر × تل عمري (تحت ١٨)</figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-2.jpg" alt="بوستر مباراة ريال سوسيداد ضد باريس سان جيرمان" loading="lazy" /></button>
+              <figcaption>ريال سوسيداد × باريس سان جيرمان</figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-3.jpg" alt="بطاقة مباراة في ملعب تل عمري" loading="lazy" /></button>
+              <figcaption>بطاقة مباراة · ملعب تل عمري</figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-4.jpg" alt="بوستر مباراة باريس ضد مارسيليا" loading="lazy" /></button>
+              <figcaption>باريس × مارسيليا</figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-5.jpg" alt="بوستر مباراة ليل ضد باريس في الدوري الفرنسي" loading="lazy" /></button>
+              <figcaption>ليل × باريس <small>الدوري الفرنسي</small></figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-6.jpg" alt="إعلان حضور نهائي كأس العالم ٢٠٢٦ في الجامعة: إسبانيا ضد الأرجنتين" loading="lazy" /></button>
+              <figcaption>حضور نهائي كأس العالم ٢٠٢٦ في الجامعة: إسبانيا × الأرجنتين</figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-7.jpg" alt="بوستر مباراة باريس ضد يوفنتوس في دوري الأبطال" loading="lazy" /></button>
+              <figcaption>باريس × يوفنتوس <small>دوري الأبطال</small></figcaption>
+            </figure>
+            <figure class="x-tile">
+              <button class="x-zoom" type="button"><img src="football-8.jpg" alt="بوستر مباراة باريس ضد لوريان" loading="lazy" /></button>
+              <figcaption>باريس × لوريان</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="section" id="print" data-nav="المطبوعات">
+          <div class="head"><h2><span class="x-mark">المطبوعات</span></h2></div>
           <div class="x-prints">
             <div class="x-print">
               <h3>بروشور تعريفي بفروع كلية الهندسة الميكانيكية والكهربائية</h3>
@@ -399,11 +464,12 @@
           </div>
         </section>
 
-        <section class="section" id="majors" data-nav="الاختصاصات">
-          <div class="head">
-            <p class="head__eyebrow">كاروسيل · ٩ شرائح</p>
-            <h2><span class="x-mark">التعريف باختصاصات كلية الهندسة الميكانيكية والكهربائية</span></h2>
-          </div>
+        <section class="section" id="social" data-nav="السوشيال">
+          <div class="head"><h2><span class="x-mark">كاروسيلات السوشيال ميديا</span></h2></div>
+          <div class="x-prints">
+          <div class="x-print">
+          <h3>التعريف باختصاصات كلية الهندسة الميكانيكية والكهربائية</h3>
+          <p class="x-print__sub">كاروسيل · ٩ شرائح</p>
           <div class="x-carousel" data-carousel>
             <div class="x-carousel__frame">
               <p class="x-count"></p>
@@ -422,13 +488,10 @@
             <div class="x-dots" aria-hidden="true"></div>
             <p class="x-caption" aria-live="polite"></p>
           </div>
-        </section>
-
-        <section class="section" id="register" data-nav="التسجيل">
-          <div class="head">
-            <p class="head__eyebrow">كاروسيل · ٥ شرائح</p>
-            <h2><span class="x-mark">دليل التسجيل في كلية الهندسة</span></h2>
           </div>
+          <div class="x-print">
+          <h3>دليل التسجيل في كلية الهندسة</h3>
+          <p class="x-print__sub">كاروسيل · ٥ شرائح</p>
           <div class="x-carousel" data-carousel>
             <div class="x-carousel__frame">
               <p class="x-count"></p>
@@ -442,6 +505,47 @@
             </div>
             <div class="x-dots" aria-hidden="true"></div>
             <p class="x-caption" aria-live="polite"></p>
+          </div>
+          </div>
+          <div class="x-print">
+            <h3>انتهت طاقتك؟ نصائح للدراسة</h3>
+            <p class="x-print__sub">اتحاد طلبة سوريا – فرع حمص · ٧ شرائح</p>
+            <div class="x-carousel" data-carousel>
+              <div class="x-carousel__frame">
+                <p class="x-count"></p>
+                <div class="x-track">
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="انتهت طاقتك"><img src="study-1.jpg" alt="انتهت طاقتك" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="الفخ الذي يقع فيه أغلب الطلاب"><img src="study-2.jpg" alt="الفخ الذي يقع فيه أغلب الطلاب" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="ست ساعات متواصلة من الدراسة"><img src="study-3.jpg" alt="ست ساعات متواصلة من الدراسة" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="ابدأ بمحاضرة وقلم"><img src="study-4.jpg" alt="ابدأ بمحاضرة وقلم" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="اخدع عقلك"><img src="study-5.jpg" alt="اخدع عقلك" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="حاسس الكلام عم يمر قدامك"><img src="study-6.jpg" alt="حاسس الكلام عم يمر قدامك" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="كم مرة ختمت المادة؟"><img src="study-7.jpg" alt="كم مرة ختمت المادة؟" loading="lazy" /></button></div>
+                </div>
+              </div>
+              <div class="x-dots" aria-hidden="true"></div>
+              <p class="x-caption" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="x-print">
+            <h3>الحقائق التي لا يراها المجتمع</h3>
+            <p class="x-print__sub">وجهتك الأكاديمية · ٦ شرائح</p>
+            <div class="x-carousel" data-carousel>
+              <div class="x-carousel__frame">
+                <p class="x-count"></p>
+                <div class="x-track">
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="الحقائق التي لا يراها المجتمع"><img src="facts-1.jpg" alt="الحقائق التي لا يراها المجتمع" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="وهم الفرع المضمون"><img src="facts-2.jpg" alt="وهم الفرع المضمون" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="ماذا تقول البيانات والواقع الحديث"><img src="facts-3.jpg" alt="ماذا تقول البيانات والواقع الحديث" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="ماذا تمنحك العلوم الإنسانية؟"><img src="facts-4.jpg" alt="ماذا تمنحك العلوم الإنسانية؟" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="المستقبل يتسع لجميع التخصصات"><img src="facts-5.jpg" alt="المستقبل يتسع لجميع التخصصات" loading="lazy" /></button></div>
+                  <div class="x-slide"><button class="x-zoom" type="button" data-caption="ما هي العقبات؟ شاركنا رأيك"><img src="facts-6.jpg" alt="ما هي العقبات؟ شاركنا رأيك" loading="lazy" /></button></div>
+                </div>
+              </div>
+              <div class="x-dots" aria-hidden="true"></div>
+              <p class="x-caption" aria-live="polite"></p>
+            </div>
+          </div>
           </div>
         </section>
 
@@ -551,6 +655,43 @@
         function close() { if (lb.close) lb.close(); else lb.removeAttribute("open"); }
         lb.querySelector(".x-lightbox__close").addEventListener("click", close);
         lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Tabs bar: slide away on scroll down, come back on a small scroll up.
+        var nav = document.querySelector("header.nav");
+        if (nav) {
+          var lastY = window.scrollY, ticking = false;
+          function onScroll() {
+            var y = window.scrollY, d = y - lastY;
+            if (y < 80 || nav.contains(document.activeElement)) { nav.classList.remove("x-nav-hidden"); lastY = y; }
+            else if (d > 8) { nav.classList.add("x-nav-hidden"); lastY = y; }
+            else if (d < -8) { nav.classList.remove("x-nav-hidden"); lastY = y; }
+            ticking = false;
+          }
+          window.addEventListener("scroll", function () {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+          }, { passive: true });
+          nav.addEventListener("focusin", function () { nav.classList.remove("x-nav-hidden"); });
+        }
+
+        // Scroll reveal: fade up once; the hidden state exists only when this runs.
+        if (!reduce && "IntersectionObserver" in window) {
+          var sel = ".x-hero__copy, .x-hero__shot, .section > .head, .x-service, .x-note, .x-about > *, .x-tile, .x-print, .x-band";
+          var els = Array.prototype.slice.call(document.querySelectorAll(sel));
+          els.forEach(function (el) { el.classList.add("x-rv"); });
+          var io = new IntersectionObserver(function (entries) {
+            var k = 0;
+            entries.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              e.target.style.setProperty("--x-delay", Math.min(k++, 8) * 60 + "ms");
+              e.target.classList.add("is-in");
+              io.unobserve(e.target);
+            });
+          }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+          document.documentElement.classList.add("x-reveal-on");
+          els.forEach(function (el) { io.observe(el); });
+        }
       })();
     </script>
   </body>
