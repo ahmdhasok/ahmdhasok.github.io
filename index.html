@@ -307,24 +307,12 @@
         mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
       }
       .x-ticker:focus-visible { outline-offset: -3px; outline-color: var(--x-gold); }
-      .x-ticker__track { display: flex; width: max-content; direction: ltr; animation: x-marquee 36s linear infinite; }
+      .x-ticker__track { display: flex; width: max-content; direction: ltr; will-change: transform; }
       .x-ticker__group { display: flex; flex: none; }
       .x-ticker__item { direction: rtl; white-space: nowrap; display: inline-flex; align-items: center; gap: 28px; padding-inline: 14px; }
       .x-ticker__item::after { content: "✦"; font-size: 10px; opacity: 0.7; }
-      .x-ticker:hover .x-ticker__track, .x-ticker:focus-visible .x-ticker__track, .x-ticker.is-paused .x-ticker__track { animation-play-state: paused; }
-      @keyframes x-marquee { to { transform: translateX(-50%); } }
-      @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+            @media (max-width: 760px) {
         .x-ticker { height: calc(var(--tap) + env(safe-area-inset-top, 0px)); line-height: var(--tap); }
-      }
-      @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-        .x-ticker { min-height: var(--tap); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .x-ticker { height: auto; min-height: 34px; padding: calc(env(safe-area-inset-top, 0px) + 7px) var(--gutter) 7px; line-height: 1.5; -webkit-mask-image: none; mask-image: none; }
-        .x-ticker__track { animation: none; width: auto; direction: rtl; justify-content: center; }
-        .x-ticker [aria-hidden="true"] { display: none; }
-        .x-ticker__item { white-space: normal; text-align: center; padding: 0; }
-        .x-ticker__item::after { content: none; }
       }
       .x-ltr { direction: ltr; unicode-bidi: isolate; }
     </style>
@@ -945,9 +933,41 @@
         // Ticker: pause while touched, and glide to the contact section on tap.
         var ticker = document.getElementById("ticker");
         if (ticker) {
-          ticker.addEventListener("touchstart", function () { ticker.classList.add("is-paused"); }, { passive: true });
+          // Endless marquee driven by JS: the first group is cloned until the strip is
+          // always wider than the screen, and the offset wraps by one group width.
+          var track = ticker.querySelector(".x-ticker__track");
+          var groups = track.querySelectorAll(".x-ticker__group");
+          for (var gi = 1; gi < groups.length; gi++) track.removeChild(groups[gi]);
+          var first = track.querySelector(".x-ticker__group");
+          var gw = 0, tx = 0, last = 0, paused = false, SPEED = 45; // px per second
+          function fill() {
+            gw = first.getBoundingClientRect().width;
+            if (!gw) return;
+            var need = Math.ceil(ticker.clientWidth / gw) + 2;
+            while (track.children.length < need) {
+              var c = first.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c);
+            }
+          }
+          function step(t) {
+            if (!last) last = t;
+            var dt = Math.min(t - last, 100) / 1000; last = t;
+            if (!paused && gw) {
+              tx -= SPEED * dt;
+              if (tx <= -gw) tx += gw;
+              track.style.transform = "translate3d(" + tx + "px,0,0)";
+            }
+            requestAnimationFrame(step);
+          }
+          fill();
+          window.addEventListener("resize", fill);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
+          window.addEventListener("load", fill);
+          requestAnimationFrame(step);
+          ticker.addEventListener("mouseenter", function () { paused = true; });
+          ticker.addEventListener("mouseleave", function () { paused = false; });
+          ticker.addEventListener("touchstart", function () { paused = true; }, { passive: true });
           ["touchend", "touchcancel"].forEach(function (ev) {
-            ticker.addEventListener(ev, function () { setTimeout(function () { ticker.classList.remove("is-paused"); }, 600); }, { passive: true });
+            ticker.addEventListener(ev, function () { setTimeout(function () { paused = false; }, 600); }, { passive: true });
           });
           ticker.addEventListener("click", function (e) {
             var target = document.getElementById("contact");
