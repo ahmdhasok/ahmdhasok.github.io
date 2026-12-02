@@ -297,7 +297,7 @@
 
       /* Announcement ticker */
       .x-ticker {
-        display: block; position: relative; overflow: hidden;
+        display: block; position: relative; overflow: hidden; direction: ltr;
         height: calc(34px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
         background: linear-gradient(90deg, #0b1838, #13254a 50%, #0b1838);
         border-bottom: 1px solid rgb(224 162 27 / 0.28);
@@ -778,7 +778,7 @@
           lbCount.textContent = digits(idx + 1) + " / " + digits(items.length);
         }
         function open(btn) {
-          var grid = btn.closest("#ads .x-grid, #sports .x-grid");
+          var grid = btn.closest("#ads .x-grid, #sports .x-grid, .x-track");
           var btns = grid ? Array.prototype.slice.call(grid.querySelectorAll(".x-zoom")) : [btn];
           items = btns.map(itemOf);
           idx = Math.max(0, btns.indexOf(btn));
