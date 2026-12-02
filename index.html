@@ -952,8 +952,8 @@
             if (!last) last = t;
             var dt = Math.min(t - last, 100) / 1000; last = t;
             if (!paused && gw) {
-              tx -= SPEED * dt;
-              if (tx <= -gw) tx += gw;
+              tx += SPEED * dt;
+              if (tx >= 0) tx -= gw;
               track.style.transform = "translate3d(" + tx + "px,0,0)";
             }
             requestAnimationFrame(step);
